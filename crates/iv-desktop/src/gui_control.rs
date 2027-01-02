@@ -126,6 +126,7 @@ impl GuiControl {
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
         let token = uuid::Uuid::new_v4().to_string();
         let instance = uuid::Uuid::new_v4().to_string();
+        let ledger = Ledger::new(&directory, "iv", &instance);
         let endpoint = directory.join(format!("iv-{}-{instance}.json", std::process::id()));
         let declaration = common::descriptor(
             json!({"protocol":2,"pid":std::process::id(),"address":listener.local_addr().map_err(|e|e.to_string())?.to_string(),"token":token,"instance_id":instance}),
@@ -151,9 +152,10 @@ impl GuiControl {
                             continue;
                         }
                         clients.fetch_add(1, Ordering::AcqRel);
+                        let ledger = ledger.clone();
                         let (clients, send, token) = (clients.clone(), send.clone(), token.clone());
                         std::thread::spawn(move || {
-                            let _ = serve(stream, &token, send);
+                            let _ = serve(&ledger, stream, &token, send);
                             clients.fetch_sub(1, Ordering::AcqRel);
                         });
                     }
@@ -637,7 +639,12 @@ fn configure_stream(stream: &TcpStream) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     Ok(())
 }
+#[path = "control_history.rs"]
+mod history;
+use history::Ledger;
+
 fn serve(
+    ledger: &Ledger,
     mut stream: TcpStream,
     token: &str,
     send: mpsc::SyncSender<Request>,
@@ -671,6 +678,7 @@ fn serve(
         }
     }
     let mut original = Value::Null;
+    let mut ticket = None;
     let result = (|| {
         let body: Value =
             serde_json::from_slice(&bytes).map_err(|_| "Invalid GUI control request")?;
@@ -688,6 +696,13 @@ fn serve(
             .and_then(Value::as_str)
             .ok_or("Missing method")?
             .to_owned();
+        if let Some(native) = ledger.lookup(&original) {
+            return Ok(native);
+        }
+        ticket = match ledger.admit(&original) {
+            Ok(t) => t,
+            Err(native) => return Ok(native),
+        };
         let (reply, receive) = mpsc::sync_channel(1);
         send.try_send(Request {
             body,
@@ -704,6 +719,7 @@ fn serve(
         &original,
         result.unwrap_or_else(|error| response(Err(error))),
     );
+    Ledger::finish(ticket, &value);
     serde_json::to_writer(&mut stream, &value).map_err(|e| e.to_string())?;
     stream.write_all(b"\n").map_err(|e| e.to_string())
 }
