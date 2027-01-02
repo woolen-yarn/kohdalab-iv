@@ -1,4 +1,20 @@
-# KohdaLab IV 1.0.8
+# KohdaLab IV 1.0.9
+
+- Output shutdown rules remain unchanged. Verify output state independently after a lost reply. / 出力停止の条件は従来どおりです。応答が失われた場合は実際の出力状態を確認してください。
+- The GUI records operation IDs before dispatch and rejects duplicates across restarts when the history directory is retained. Use client.operation(request_id) from the same client and GUI session to look up a job. An acknowledgment does not establish completion. / GUI は操作前に要求 ID を保存します。履歴を保持すれば再起動後も重複実行を防げます。同じクライアントと GUI セッションでジョブを照会できます。受付だけでは完了を確認できません。
+- Keep the history directory private. Records persist until removed. Do not reissue an uncertain operation. / 履歴は削除するまで残るため、保存先のアクセスを制限してください。結果が不明な操作は再送しないでください。
+
+Software and simulated checks only. End-to-end hardware operation was not verified for this release. / 今回はソフトウェアと模擬環境で検証しました。実機を使った一連の動作は未確認です。
+
+## Downloads and validation / 配布・検証
+
+Windows x64 Setup and portable ZIP, macOS Apple Silicon DMG and portable ZIP, and Ubuntu 24.04 x64 simulation packages are built from the same source. The Windows packages are unsigned. Linux packages are for simulation. See `SHA256SUMS.txt` and the build origin files on the release page. No new physical measurements were performed.
+
+Windows x64（Setup・ZIP）、Apple Silicon Mac（DMG・ZIP）、Ubuntu 24.04 x64（DEB・tar.gz）を同一ソースからビルドします。Windows版は未署名、Linux版はシミュレーション専用です。配布ページの `SHA256SUMS.txt` とビルド情報を参照してください。今回の実機測定は未実施です。
+
+## Previous release / 前の版
+
+### KohdaLab IV 1.0.8
 
 ## Changes / 変更点
 
