@@ -5,6 +5,12 @@
 
 # Current stable lineage: 1.0.x / 現行の安定版系譜: 1.0.x
 
+## 1.0.9
+
+- Output shutdown rules remain unchanged. Verify output state independently after a lost reply. / 出力停止の条件は従来どおりです。応答が失われた場合は実際の出力状態を確認してください。
+- The GUI records operation IDs before dispatch and rejects duplicates across restarts when the history directory is retained. Use client.operation(request_id) from the same client and GUI session to look up a job. An acknowledgment does not establish completion. / GUI は操作前に要求 ID を保存します。履歴を保持すれば再起動後も重複実行を防げます。同じクライアントと GUI セッションでジョブを照会できます。受付だけでは完了を確認できません。
+- Keep the history directory private. Records persist until removed. Do not reissue an uncertain operation. / 履歴は削除するまで残るため、保存先のアクセスを制限してください。結果が不明な操作は再送しないでください。
+
 ## 1.0.8
 
 - If the worker for independent devices stops unexpectedly during a sweep, stop the sweep, restore device ownership, and reverify each independent source's output OFF. Keep unconfirmed outputs Unknown. / 独立機器の処理が異常終了したら掃引を停止し、機器の所有権を戻して出力OFFを再確認します。確認できない出力はUnknownとして扱います。
